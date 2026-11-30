@@ -4024,6 +4024,7 @@ html[data-fk-focus="on"] .lesson-pager, html[data-fk-focus="on"] .fk-done { opac
           <button type="button" class="sb-theme-btn" data-theme-pref="dark" aria-pressed="false">深色</button>
         </div>
         <a class="sb-foot-btn" href="idata-coverage.html">资料与知识点清单 ↗</a>
+        <a class="sb-foot-btn" href="ml-basics.html">机器学习基础 15 题 ↗</a>
         <button type="button" class="sb-foot-btn" id="btn-sb-random"><span>按当前筛选闭卷随机抽练</span><span>↻</span></button>
         <button type="button" class="sb-foot-btn" id="btn-sb-backup"><span>跨设备备份 / 恢复进度</span><span>↗</span></button>
       </div>
@@ -10096,6 +10097,22 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   applyPrefs();
   watch();
   refresh();
+})();
+</script>
+<style>.home-actions .ml-entry{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:5px;text-decoration:none;color:var(--ink)}@media (max-width:720px){.home-actions .ml-entry{width:calc(100% - 4px)}}</style>
+<script>
+(function () {
+  var home = document.getElementById("view-home");
+  if (!home) return;
+  function add() {
+    var a = home.querySelector(".home-actions");
+    if (!a || a.querySelector(".ml-entry")) return;
+    var l = document.createElement("a");
+    l.className = "btn-quiet ml-entry"; l.href = "ml-basics.html"; l.textContent = "机器学习基础 15 题 ↗";
+    a.insertBefore(l, a.querySelector(".home-progress"));
+  }
+  new MutationObserver(add).observe(home, { childList: true, subtree: true });
+  add();
 })();
 </script>
 <script>

@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111214">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>机器学习基础 15 题 · 具身智能学习笔记</title>
+<style>
+:root, html[data-theme="light"] {
+  --bg: #F5F3EE; --plate: #FBFAF7; --subtle: #ECE9E2; --hover: #E6E2D9;
+  --border: #DEDAD0; --border-strong: #C4BFB3;
+  --ink: #111214; --body: #2C2D30; --muted: #65635C;
+  --accent: #2140C8; --accent-soft: #E9ECF8; --accent-border: #BCC6EC;
+  --warn-bg: #FBF3E4; --warn-border: #C77A22; --warn-ink: #874210;
+  --ok: #1F7A4D; --ok-soft: #E4F2EA;
+  --lift: 4px 4px 0 0 var(--ink);
+  --header: rgba(245, 243, 238, 0.92);
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  --bg: #111215; --plate: #17181D; --subtle: #191A1F; --hover: #24262D;
+  --border: #2A2C33; --border-strong: #3E414B;
+  --ink: #EEEEF0; --body: #C6C7CD; --muted: #9295A0;
+  --accent: #93ACFF; --accent-soft: rgba(120, 150, 255, 0.12); --accent-border: rgba(147, 172, 255, 0.36);
+  --warn-bg: rgba(214, 140, 52, 0.12); --warn-border: #D9954A; --warn-ink: #F1C48C;
+  --ok: #6FD39E; --ok-soft: rgba(111, 211, 158, 0.12);
+  --lift: 4px 4px 0 0 var(--accent);
+  --header: rgba(17, 18, 21, 0.92);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
+body {
+  margin: 0; background: var(--bg); color: var(--body);
+  font: 16px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 22px 22px;
+}
+.mono, .num { font-family: "SF Mono", "JetBrains Mono", "Cascadia Mono", ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+a { color: var(--accent); }
+b { color: var(--ink); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 20px 96px; }
+
+.bar {
+  position: sticky; top: 0; z-index: 10; background: var(--header);
+  backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.bar-in { max-width: 860px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 14px; }
+.back { font-size: 0.82rem; text-decoration: none; color: var(--ink); white-space: nowrap; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 6px; }
+.back:hover { background: var(--hover); }
+.meter { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.meter-track { flex: 1; height: 8px; border: 1px solid var(--ink); border-radius: 0; display: flex; overflow: hidden; background: var(--plate); }
+.meter-ok { background: var(--accent); transition: flex-grow .3s; }
+.meter-mid { background: repeating-linear-gradient(45deg, var(--accent-border) 0 3px, transparent 3px 6px); transition: flex-grow .3s; }
+.meter-label { font-size: 0.78rem; color: var(--ink); white-space: nowrap; }
+
+.hero { padding: 44px 0 28px; border-bottom: 2px solid var(--ink); margin-bottom: 22px; }
+.kicker { font-size: 0.74rem; letter-spacing: 0.14em; color: var(--accent); text-transform: uppercase; margin: 0 0 10px; }
+h1 { font-size: clamp(1.9rem, 6vw, 2.8rem); line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); margin: 0 0 12px; font-weight: 850; }
+.lede { margin: 0 0 6px; font-size: 1.02rem; color: var(--body); }
+.note { margin: 0; font-size: 0.82rem; color: var(--muted); }
+.how { margin: 18px 0 0; padding: 12px 14px; background: var(--plate); border: 1px solid var(--border); border-left: 3px solid var(--accent); font-size: 0.88rem; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.chip {
+  font: inherit; font-size: 0.82rem; padding: 6px 12px; border: 1px solid var(--border-strong); background: var(--plate);
+  color: var(--ink); border-radius: 999px; cursor: pointer; min-height: 36px;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip .num { opacity: .7; margin-left: 4px; }
+
+h2 { font-size: 0.82rem; letter-spacing: 0.12em; color: var(--muted); margin: 30px 0 10px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+h2::after { content: ""; flex: 1; height: 1px; background: var(--border-strong); }
+h2 .num { color: var(--accent); }
+
+.card { background: var(--plate); border: 1px solid var(--border-strong); margin: 0 0 14px; transition: box-shadow .15s, transform .15s; }
+.card[hidden] { display: none; }
+.card.is-open { border-color: var(--ink); box-shadow: var(--lift); }
+.card-head { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; padding: 16px 16px 14px; cursor: pointer; }
+.card-no { font-size: 0.78rem; font-weight: 700; color: var(--accent); padding-top: 3px; }
+.card-title { margin: 0; font-size: 1.04rem; line-height: 1.5; color: var(--ink); font-weight: 700; }
+.state { font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--muted); white-space: nowrap; margin-top: 2px; }
+.state[data-v="2"] { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+.state[data-v="1"] { border-color: var(--warn-border); color: var(--warn-ink); background: var(--warn-bg); }
+.state[data-v="0"] { border-color: var(--ink); color: var(--ink); }
+.reveal-row { padding: 0 16px 16px 16px; }
+.reveal {
+  font: inherit; font-size: 0.88rem; width: 100%; min-height: 44px; cursor: pointer;
+  background: transparent; color: var(--ink); border: 1px dashed var(--border-strong); text-align: left; padding: 8px 12px;
+}
+.reveal:hover { background: var(--hover); }
+.card.is-open .reveal-row { display: none; }
+.card-body { display: none; padding: 0 16px 18px; border-top: 1px solid var(--border); }
+.card.is-open .card-body { display: block; }
+.short { margin: 14px 0 12px; padding: 12px 14px; background: var(--accent-soft); border-left: 3px solid var(--accent); color: var(--ink); }
+.points { margin: 0 0 14px; padding-left: 1.2em; }
+.points li { margin: 0 0 6px; }
+.label { font-size: 0.72rem; letter-spacing: 0.12em; color: var(--muted); font-weight: 700; margin: 16px 0 6px; }
+.ex { border: 1px solid var(--ink); background: var(--bg); }
+.ex-q { padding: 12px 14px; margin: 0; color: var(--ink); }
+.ex-btn { font: inherit; font-size: 0.84rem; display: block; width: 100%; min-height: 42px; border: 0; border-top: 1px solid var(--ink); background: var(--ink); color: var(--bg); cursor: pointer; text-align: left; padding: 8px 14px; }
+.ex-btn:hover { opacity: .9; }
+.ex-sol { padding: 4px 14px 12px; border-top: 1px solid var(--ink); }
+.ex-sol[hidden] { display: none; }
+.ex-sol ol { margin: 8px 0; padding-left: 1.3em; }
+.ex-ans { margin: 8px 0 0; padding: 8px 10px; background: var(--accent-soft); color: var(--ink); }
+details.fu { border-bottom: 1px solid var(--border); }
+details.fu summary { cursor: pointer; padding: 9px 0; color: var(--ink); list-style: none; display: flex; gap: 8px; }
+details.fu summary::-webkit-details-marker { display: none; }
+details.fu summary::before { content: "追问"; font-size: 0.68rem; border: 1px solid var(--accent); color: var(--accent); padding: 0 5px; height: 1.5em; line-height: 1.4em; margin-top: 0.25em; flex: none; }
+details.fu[open] summary { font-weight: 700; }
+details.fu p { margin: 0 0 10px; padding-left: 12px; border-left: 2px solid var(--border-strong); }
+.pit { margin: 14px 0 0; padding: 10px 12px; background: var(--warn-bg); border-left: 3px solid var(--warn-border); color: var(--warn-ink); font-size: 0.92rem; }
+.pit b { color: inherit; }
+.links { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.links a { display: grid; grid-template-columns: auto 1fr; gap: 8px; text-decoration: none; color: var(--body); padding: 8px 10px; border: 1px solid var(--border); background: var(--bg); font-size: 0.9rem; }
+.links a:hover { border-color: var(--accent); color: var(--ink); }
+.links .num { color: var(--accent); font-weight: 700; }
+.rate { margin: 18px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--ink); }
+.rate button { font: inherit; font-size: 0.86rem; min-height: 44px; border: 0; border-left: 1px solid var(--ink); background: var(--plate); color: var(--ink); cursor: pointer; }
+.rate button:first-child { border-left: 0; }
+.rate button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.rate button[data-v="2"][aria-pressed="true"] { background: var(--accent); color: #fff; }
+.empty { padding: 28px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--border-strong); }
+.foot { margin-top: 36px; font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; }
+.foot button { font: inherit; font-size: 0.8rem; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 0; }
+@media (hover: none) { .back:hover, .reveal:hover, .links a:hover { background: inherit; } }
+@media (max-width: 560px) {
+  .wrap { padding: 0 14px 80px; }
+  .bar-in { padding: 8px 14px; gap: 10px; }
+  .hero { padding: 28px 0 20px; }
+  .card-head { padding: 14px 12px 12px; gap: 10px; }
+  .reveal-row { padding: 0 12px 14px; }
+  .card-body { padding: 0 12px 16px; }
+  .card-title { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media print {
+  .bar, .filters, .reveal-row, .ex-btn, .rate, .foot button { display: none !important; }
+  .card-body, .ex-sol[hidden] { display: block !important; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="back" href="idata-interview.html">← 题库</a>
+  <div class="meter" aria-live="polite">
+    <div class="meter-track" aria-hidden="true"><span class="meter-ok" style="flex-grow:0"></span><span class="meter-mid" style="flex-grow:0"></span><span class="meter-rest" style="flex-grow:15"></span></div>
+    <span class="meter-label num">已掌握 0 / 15</span>
+  </div>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <p class="kicker mono">附属模块 · ML Basics</p>
+    <h1>机器学习基础 15 题</h1>
+    <p class="lede">300 题之外的经典追问：泛化、评估、损失、优化、经典模型</p>
+    <p class="note">原创整理，算例数字均由构建脚本重算核对。与 300 题重叠的地方不重写，直接链接过去。</p>
+    <p class="how"><b>用法：</b>看到题目先自己口头答一遍，再点开对照；算例先动笔算，再看解答。最后给自己打个分，进度只存在这台设备上。</p>
+  </section>
+  <div class="filters" role="group" aria-label="筛选">
+    <button type="button" class="chip" data-f="all" aria-pressed="true">全部<span class="num">15</span></button>
+    <button type="button" class="chip" data-f="todo" aria-pressed="false">没掌握的<span class="num">15</span></button>
+    <button type="button" class="chip" data-f="ok" aria-pressed="false">已掌握<span class="num">0</span></button>
+  </div>
+<h2 data-g="g1"><span class="num">01</span>泛化与评估</h2>
+<article class="card" id="m1" data-g="g1">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m1-body">
+    <span class="card-no num">M01</span>
+    <h3 class="card-title">怎么判断过拟合还是欠拟合？学习曲线怎么读？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m1-body">
+    <p class="short">看训练误差和验证误差的<b>高低</b>与<b>差距</b>：两个都高是欠拟合，训练低、验证高且差距在拉大是过拟合。</p>
+    <ul class="points"><li><b>欠拟合</b>：训练误差本身就降不下去，说明模型容量不够、特征不够或训练不充分。加容量、加特征、训久一点。</li><li><b>过拟合</b>：训练误差继续降，验证误差先降后升。说明模型在记训练集的噪声。加数据、加正则、做数据增强、早停。</li><li>学习曲线有两种：横轴是<b>训练轮数</b>，用来定早停点；横轴是<b>训练样本量</b>，用来判断“再加数据有没有用”。如果验证曲线随样本量仍在明显下降，加数据最值。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">每轮结束记录一次验证损失：0.90、0.70、0.60、0.58、0.61、0.66。早停的耐心值 patience=2（连续 2 轮没有刷新最好值就停）。应该在哪一轮停？最终用哪一轮的权重？</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>第 4 轮验证损失 0.58，是目前最好值。</li><li>第 5 轮 0.61、第 6 轮 0.66，连续 2 轮没刷新最好值。</li></ol><p class="ex-ans">第 6 轮结束时停止训练，但保存并使用<b>第 4 轮</b>的权重。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>训练损失和验证损失都在降，但机器人实测成功率不涨，是过拟合吗？</summary><p>不一定。离线损失和闭环成功率不是同一个指标：动作误差在闭环里会累积，损失降的部分可能不在关键动作上。题库里专门讲了这个现象。</p></details><details class="fu"><summary>验证集也被反复用来挑超参数，会怎样？</summary><p>验证集会被“间接拟合”，报出来的分数偏乐观。所以要留一份只在最后看一次的留出测试集。</p></details>
+    <p class="pit"><b>容易答错：</b>只看训练损失下降就说“模型学好了”。面试官想听的是：拿什么集合、什么指标判断泛化。</p>
+    <div class="label">题库里接着看</div><ul class="links"><li><a href="idata-interview.html#q29"><span class="num">Q29</span><span>训练 loss 降低，为什么成功率不一定提高？</span></a></li><li><a href="idata-interview.html#q62"><span class="num">Q62</span><span>学习率、warmup 和过拟合是什么关系？</span></a></li></ul>
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+<article class="card" id="m2" data-g="g1">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m2-body">
+    <span class="card-no num">M02</span>
+    <h3 class="card-title">偏差-方差分解是什么？为什么“偏一点”的模型可能更好？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m2-body">
+    <p class="short">期望误差 = <b>偏差²</b> + <b>方差</b> + <b>不可约噪声</b>。偏差是平均预测离真值多远，方差是换一份训练集预测会晃多少。</p>
+    <ul class="points"><li>想象用不同的训练集各训一个模型，在同一个输入上做预测。这批预测的<b>平均值</b>离真值的距离是偏差，预测<b>彼此之间的散布</b>是方差。</li><li>简单模型通常偏差大、方差小；复杂模型偏差小、方差大。正则化、集成、加数据主要是在压方差。</li><li>噪声项来自标签本身的不确定性（比如示范动作本来就有多种合理做法），任何模型都消不掉。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">某输入的真值是 3。用 4 份不同训练集训练，模型 A 预测 2、4、2.5、3.5；模型 B 预测 2.4、2.5、2.6、2.5。不计噪声，谁的期望平方误差更小？</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>A：平均 3.0，偏差² = 0；方差 = (1 + 1 + 0.25 + 0.25) / 4 = 0.625。</li><li>B：平均 2.5，偏差² = 0.25；方差 = (0.01 + 0 + 0.01 + 0) / 4 = 0.005。</li><li>A 合计 0.625，B 合计 0.255。</li></ol><p class="ex-ans">B 虽然有偏，但总误差 0.255 小于 A 的 0.625。“无偏”不等于“更准”。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>深度网络参数远多于样本，为什么没有严重过拟合？</summary><p>经典的 U 形曲线在过参数化区间不完全成立（双下降现象）。SGD 的隐式正则、数据增强、权重衰减、早停都在起作用。回答时承认经典框架的边界即可。</p></details><details class="fu"><summary>Bagging 和 Boosting 分别主要降哪一项？</summary><p>Bagging 平均多个高方差模型，主要降方差；Boosting 逐轮修正残差，主要降偏差。见第 14 题。</p></details>
+    <p class="pit"><b>容易答错：</b>把偏差-方差和“训练误差-验证误差”直接画等号。两者相关，但偏差-方差是对“换训练集”取期望的概念。</p>
+    
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+<article class="card" id="m3" data-g="g1">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m3-body">
+    <span class="card-no num">M03</span>
+    <h3 class="card-title">L1 和 L2 正则有什么区别？AdamW 的“解耦”是什么意思？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m3-body">
+    <p class="short">L2 按比例把权重往 0 拉，不会拉到正好为 0；L1 每次减去固定量，能把小权重直接清零，得到稀疏解。</p>
+    <ul class="points"><li>L2 惩罚 λ‖w‖² 的梯度是 2λw，权重越大拉得越狠，效果是整体收缩。L1 惩罚 λ‖w‖₁ 的（次）梯度是 λ·sign(w)，大小固定，所以小权重会被推过 0 点、截成 0。</li><li>贝叶斯视角：L2 等价于高斯先验，L1 等价于拉普拉斯先验。</li><li>在 SGD 里，L2 正则和“权重衰减”等价；在 Adam 里不等价。L2 的梯度会被 Adam 的二阶矩缩放，梯度大的参数反而衰减得少。AdamW 把衰减从梯度里拿出来，直接做 w ← w − η·λ·w，这就是<b>解耦</b>。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">某权重 w = 0.05，正则系数 λ = 0.1，步长 η = 1，只看正则项的一步更新。L2 写成衰减形式 w ← w − ηλw，L1 用软阈值 w ← sign(w)·max(0, |w| − ηλ)。各变成多少？</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>L2：0.05 − 1 × 0.1 × 0.05 = 0.045，只缩了 10%。</li><li>L1：|0.05| − 0.1 < 0，截断为 0。</li></ol><p class="ex-ans">L2 后 w = 0.045，L1 后 w = 0。这就是 L1 产生稀疏、L2 只收缩的原因。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>LayerNorm 的增益和偏置要不要做权重衰减？</summary><p>通常不做。它们控制的是尺度和平移，衰减到 0 会破坏归一化后的表达。常见做法是把 norm 参数和 bias 放进不衰减的参数组。</p></details><details class="fu"><summary>AdamW 为什么要额外显存？</summary><p>要为每个参数存一阶矩和二阶矩两个状态。题库里有专门的显存账。</p></details>
+    <p class="pit"><b>容易答错：</b>说“AdamW 就是 Adam 加 L2”。恰恰相反，AdamW 就是为了不把衰减当成 L2 梯度来处理。</p>
+    <div class="label">题库里接着看</div><ul class="links"><li><a href="idata-interview.html#q33"><span class="num">Q33</span><span>AdamW 为什么需要额外显存？</span></a></li></ul>
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+<article class="card" id="m4" data-g="g1">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m4-body">
+    <span class="card-no num">M04</span>
+    <h3 class="card-title">训练/验证/测试怎么划分？什么是数据泄漏？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m4-body">
+    <p class="short">训练集拟合参数，验证集挑超参数和早停，测试集只在最后看一次。<b>任何来自验证或测试的信息流进训练过程</b>，都是泄漏。</p>
+    <ul class="points"><li>K 折交叉验证：把数据分成 K 份，轮流拿一份做验证，其余训练，结果取平均。适合数据少的时候，代价是训练 K 次。</li><li>常见泄漏：用全部数据算归一化统计量；先做特征选择再划分；同一个人、同一段视频、同一个场景的样本跨在训练和验证两边。</li><li>时间序列和机器人数据要<b>按序列（episode）划分</b>，不能按帧随机分。相邻帧几乎一样，随机分等于把验证样本的“孪生兄弟”放进了训练集。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">50 条示范，每条 200 帧，把 10000 帧随机打乱后按 8:2 划分。一个验证帧的前一帧或后一帧落在训练集里的概率大约是多少？</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>每个相邻帧落在验证集的概率约 0.2，落在训练集约 0.8。</li><li>两个邻居都在验证集的概率约 0.2² = 0.04。</li><li>至少一个邻居在训练集：1 − 0.04 = 0.96。实际随机划分一次（含序列首尾帧）模拟得到约 96%。</li></ol><p class="ex-ans">约 96% 的验证帧，它几乎一模一样的相邻帧都在训练集里。验证分数会严重虚高。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>归一化统计量应该用哪部分数据算？</summary><p>只用训练集算，再原样套用到验证和测试。题库第 8 题专门讲。</p></details><details class="fu"><summary>离线验证集和真机留出评测有什么区别？</summary><p>离线验证看的是动作误差，留出评测看的是闭环成功率，而且场景、物体要和训练不重叠。题库第 30 题讲了四种集合的分工。</p></details>
+    <p class="pit"><b>容易答错：</b>交叉验证时把整个数据集先标准化、先做数据增强，再分折。这一步本身就把验证折的信息带进了训练。</p>
+    <div class="label">题库里接着看</div><ul class="links"><li><a href="idata-interview.html#q8"><span class="num">Q8</span><span>为什么要归一化？为什么不能用全部数据计算归一化统计？</span></a></li><li><a href="idata-interview.html#q30"><span class="num">Q30</span><span>训练集、离线验证集、开发评测和留出评测有什么区别？</span></a></li><li><a href="idata-interview.html#q85"><span class="num">Q85</span><span>为什么不能把机器人视频随机按帧分训练集和验证集？</span></a></li></ul>
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+<article class="card" id="m5" data-g="g1">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m5-body">
+    <span class="card-no num">M05</span>
+    <h3 class="card-title">混淆矩阵、精确率、召回率、F1 怎么算？什么时候准确率会骗人？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m5-body">
+    <p class="short">精确率 = 预测为正的里面有多少真是正；召回率 = 真正的正样本里找回来多少。正负样本很不平衡时，准确率几乎没有信息量。</p>
+    <ul class="points"><li>四格：TP（真正例）、FP（误报）、FN（漏报）、TN（真负例）。精确率 P = TP / (TP + FP)，召回率 R = TP / (TP + FN)。</li><li>F1 是 P 和 R 的调和平均 2PR / (P + R)，任何一个很低都会把 F1 拉下来。</li><li>选哪个看错误代价：抓取前判断“这个物体能不能抓”，误报会导致真实碰撞，就更看重精确率；异常检测漏报代价高，就更看重召回率。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">100 个样本中有 10 个正例。模型结果：TP = 6，FP = 2，FN = 4，TN = 88。算准确率、精确率、召回率、F1。再算一个“全部预测为负”的模型的准确率。</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>准确率 = (6 + 88) / 100 = 0.94。</li><li>精确率 = 6 / 8 = 0.75；召回率 = 6 / 10 = 0.60。</li><li>F1 = 2 × 0.75 × 0.6 / (0.75 + 0.6) ≈ 0.667。</li><li>全部预测为负：准确率 = 90 / 100 = 0.90，召回率为 0。</li></ol><p class="ex-ans">模型准确率 0.94，只比“什么都不做”的 0.90 高 4 个点；真正说明问题的是召回率 0.60 和 F1 0.667。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>怎样在精确率和召回率之间取舍？</summary><p>调分类阈值。阈值调高，精确率升、召回率降。按业务的错误代价选阈值，或者看 P-R 曲线。</p></details><details class="fu"><summary>多分类怎么算 F1？</summary><p>Macro：每类算 F1 再平均，小类和大类同权重。Micro：把所有类的 TP、FP、FN 加总再算，等价于被大类主导。</p></details>
+    <p class="pit"><b>容易答错：</b>只报准确率。类别不平衡时一定要同时报精确率、召回率，或者直接给混淆矩阵。</p>
+    <div class="label">题库里接着看</div><ul class="links"><li><a href="idata-interview.html#q54"><span class="num">Q54</span><span>仓储抓取系统应该用哪些指标评价？</span></a></li></ul>
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+<article class="card" id="m6" data-g="g1">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m6-body">
+    <span class="card-no num">M06</span>
+    <h3 class="card-title">ROC-AUC 和 PR 曲线有什么区别？类别不平衡怎么处理？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m6-body">
+    <p class="short">AUC = 随机抽一个正例和一个负例，模型给正例打分更高的概率。正例极少时 ROC 会显得很好看，PR 曲线更诚实。</p>
+    <ul class="points"><li>ROC 横轴是假正率 FPR = FP / (FP + TN)，纵轴是召回率。负例很多时，FP 再多，FPR 也很小。</li><li>PR 曲线横轴召回率、纵轴精确率，直接反映“报出来的有多少是真的”，不平衡时更敏感。</li><li>处理不平衡：先换指标；再考虑类别加权损失、重采样（欠采样多数类、过采样少数类）、调阈值，或者用 Focal Loss 压低易分样本的权重。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">3 个正例的分数是 0.9、0.6、0.4，3 个负例的分数是 0.7、0.3、0.2。按定义算 AUC。</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>一共 3 × 3 = 9 个（正, 负）对。</li><li>0.9 高于全部 3 个负例；0.6 高于 0.3、0.2，共 2 个；0.4 高于 0.3、0.2，共 2 个。</li><li>合计 7 对排序正确。</li></ol><p class="ex-ans">AUC = 7 / 9 ≈ 0.778。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>举个 ROC 好看但实际很差的例子？</summary><p>1 万个负例、100 个正例。FPR 只有 1% 时，也意味着 100 个误报；召回率 90% 对应 90 个真正例，精确率 = 90 / 190 ≈ 0.474。ROC 上这个点很靠左上角，但报出来的结果有一半多是错的。</p></details><details class="fu"><summary>AUC 和阈值有关吗？</summary><p>无关。它只看排序，不看分数的绝对值，所以也不反映校准好不好。</p></details>
+    <p class="pit"><b>容易答错：</b>过采样后在过采样过的数据上做验证。重采样只能作用于训练集。</p>
+    <div class="label">题库里接着看</div><ul class="links"><li><a href="idata-interview.html#q82"><span class="num">Q82</span><span>成功率提高 2 个百分点，能说模型更好吗？置信区间怎样理解？</span></a></li></ul>
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+<h2 data-g="g2"><span class="num">02</span>模型与损失</h2>
+<article class="card" id="m7" data-g="g2">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m7-body">
+    <span class="card-no num">M07</span>
+    <h3 class="card-title">线性回归的最小二乘为什么等价于极大似然？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m7-body">
+    <p class="short">假设 y = wx + b + ε，噪声 ε 服从均值为 0 的高斯分布。对数似然展开后只剩一项 −Σ(y − ŷ)²，所以最大化似然就是最小化平方误差。</p>
+    <ul class="points"><li>高斯密度里有 exp(−(y − ŷ)² / 2σ²)，取对数后常数项和 σ 不影响最优的 w、b。</li><li>同样的思路：噪声换成拉普拉斯分布，对应的是 L1 损失（绝对误差），对离群点更稳健。</li><li>闭式解 w = (XᵀX)⁻¹Xᵀy；XᵀX 接近奇异时加 λI，就是岭回归（L2 正则）。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">三个点 (0, 1)、(1, 2)、(2, 4)。用一元最小二乘求斜率和截距。</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>x 均值 1，y 均值 7/3。</li><li>Σ(x − x̄)(y − ȳ) = (−1)(−4/3) + 0 + (1)(5/3) = 3；Σ(x − x̄)² = 2。</li><li>斜率 = 3 / 2 = 1.5；截距 = 7/3 − 1.5 × 1 ≈ 0.833。</li></ol><p class="ex-ans">ŷ = 1.5x + 0.833。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>动作回归用 MSE 有什么隐患？</summary><p>MSE 对应单峰高斯。示范里同一个状态有两种合理动作时，MSE 会学到两者的平均，可能是个不可行的动作。这是 VLA 引入离散化或扩散头的原因之一。</p></details><details class="fu"><summary>为什么不总用闭式解？</summary><p>求逆是特征维度的三次方，维度高时太贵，而且数值不稳定。大规模时用梯度下降。</p></details>
+    <p class="pit"><b>容易答错：</b>说“最小二乘没有任何假设”。它作为极大似然成立，依赖的是高斯、同方差、独立的噪声假设。</p>
+    <div class="label">题库里接着看</div><ul class="links"><li><a href="idata-interview.html#q68"><span class="num">Q68</span><span>MSE 和交叉熵分别适合什么目标？VLA 为什么两种都可能用？</span></a></li></ul>
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+<article class="card" id="m8" data-g="g2">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m8-body">
+    <span class="card-no num">M08</span>
+    <h3 class="card-title">逻辑回归为什么用交叉熵，不用 MSE？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m8-body">
+    <p class="short">sigmoid 加交叉熵时，对 logit 的梯度正好是 p − y，错得越多梯度越大；换成 MSE 会多乘一个 p(1 − p)，预测很自信但错了的时候梯度几乎为 0。</p>
+    <ul class="points"><li>逻辑回归：p = σ(z)，z = wᵀx + b。交叉熵 L = −[y·log p + (1 − y)·log(1 − p)]，就是伯努利分布的负对数似然。</li><li>交叉熵对 w 是凸的；MSE 套在 sigmoid 外面，对 w 不再是凸的。</li><li>求导：∂L<sub>CE</sub>/∂z = p − y；而 ½(p − y)² 对 z 的导数是 (p − y)·p(1 − p)。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">真实标签 y = 1，但模型给出 z = −4（很自信地判成负类）。分别算交叉熵和 MSE 对 z 的梯度。</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>p = σ(−4) ≈ 0.0180。</li><li>交叉熵：p − y ≈ −0.982。</li><li>MSE：(p − y)·p(1 − p) ≈ −0.982 × 0.0180 × 0.982 ≈ −0.0173。</li></ol><p class="ex-ans">交叉熵的梯度约是 MSE 的 57 倍。MSE 在“自信地错”时几乎学不动。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>逻辑回归的决策边界是什么形状？</summary><p>p = 0.5 对应 wᵀx + b = 0，是一个超平面，所以它是线性分类器。要非线性边界就得做特征变换或换模型。</p></details><details class="fu"><summary>逻辑回归输出的概率可信吗？</summary><p>数据满足模型假设、没有过度正则时，校准通常不错。这也是它在风控等场景常作基线的原因。</p></details>
+    <p class="pit"><b>容易答错：</b>把 −0.982 和 −0.0173 写反。记住 MSE 多乘了一个 p(1 − p)，这一项在 p 接近 0 或 1 时都很小。</p>
+    <div class="label">题库里接着看</div><ul class="links"><li><a href="idata-interview.html#q68"><span class="num">Q68</span><span>MSE 和交叉熵分别适合什么目标？VLA 为什么两种都可能用？</span></a></li></ul>
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+<article class="card" id="m9" data-g="g2">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m9-body">
+    <span class="card-no num">M09</span>
+    <h3 class="card-title">交叉熵、KL 散度、极大似然是什么关系？softmax 怎么做数值稳定？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m9-body">
+    <p class="short">交叉熵 H(p, q) = H(p) + KL(p‖q)。目标分布 p 固定时，最小化交叉熵就是最小化 KL，也就是最大化似然。</p>
+    <ul class="points"><li>one-hot 标签的熵 H(p) = 0，此时交叉熵等于 KL，等于 −log q<sub>正确类</sub>。</li><li>软标签（蒸馏、标签平滑）时 H(p) ≠ 0，但它不依赖模型参数，梯度上仍然等价。</li><li>数值稳定：softmax(z) = softmax(z − max z)。先减最大值再取指数，避免 e¹⁰⁰⁰ 溢出；交叉熵用 logsumexp 计算，不要先算 softmax 再取 log。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">三类 logits 为 [2, 1, 0]，正确类是第 0 类。算 softmax 概率和交叉熵。如果 logits 变成 [1000, 999, 998] 呢？</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>e² ≈ 7.389，e¹ ≈ 2.718，e⁰ = 1，合计约 11.107。</li><li>q₀ = 7.389 / 11.107 ≈ 0.665。</li><li>交叉熵 = −ln 0.665 ≈ 0.408。</li><li>[1000, 999, 998] 减去最大值后还是 [0, −1, −2]，结果完全相同。</li></ol><p class="ex-ans">q₀ ≈ 0.665，交叉熵 ≈ 0.408。logits 整体平移不改变 softmax，但直接算 e¹⁰⁰⁰ 会溢出成 inf。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>温度系数 T 怎么影响 softmax？</summary><p>softmax(z / T)。T 越大分布越平，T 越小越接近 argmax。蒸馏时用较大的 T，让教师模型的“暗知识”显露出来。</p></details><details class="fu"><summary>KL 散度对称吗？</summary><p>不对称。KL(p‖q) 在 p 有质量、q 接近 0 的地方惩罚极大，倾向“覆盖所有模式”；反向 KL 倾向“只抓一个模式”。</p></details>
+    <p class="pit"><b>容易答错：</b>先 softmax 再 log 再取负。框架里应该直接把 logits 传给 cross_entropy，它内部用的是 log_softmax。</p>
+    <div class="label">题库里接着看</div><ul class="links"><li><a href="idata-interview.html#q91"><span class="num">Q91</span><span>logits、softmax、交叉熵、KL 和熵分别在做什么？</span></a></li><li><a href="idata-interview.html#q68"><span class="num">Q68</span><span>MSE 和交叉熵分别适合什么目标？VLA 为什么两种都可能用？</span></a></li></ul>
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+<h2 data-g="g3"><span class="num">03</span>优化与训练稳定</h2>
+<article class="card" id="m10" data-g="g3">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m10-body">
+    <span class="card-no num">M10</span>
+    <h3 class="card-title">学习率太大或太小分别会怎样？动量和 Adam 解决了什么？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m10-body">
+    <p class="short">学习率太小收敛慢，太大会来回震荡甚至发散。动量平滑更新方向，Adam 按每个参数梯度的历史大小自适应缩放步长。</p>
+    <ul class="points"><li>对 f(w) = w²，梯度 2w，更新 w ← w(1 − 2η)。只有 |1 − 2η| < 1，即 0 < η < 1 时才收敛。推广：步长要小于大约 2 / 曲率最大值。</li><li>动量：v ← βv + g，w ← w − ηv。在峡谷形损失面上，来回的分量互相抵消，顺着谷底的分量不断累积。</li><li>Adam：一阶矩做动量，二阶矩做逐参数缩放，再做偏差修正。warmup 的作用是在训练初期二阶矩估计还不准时，避免步子太大。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">f(w) = w²，从 w = 1 出发跑 10 步梯度下降。分别用 η = 0.1 和 η = 1.1，|w| 变成多少？</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>η = 0.1：每步乘 0.8，10 步后 0.8¹⁰ ≈ 0.107。</li><li>η = 1.1：每步乘 −1.2，正负来回跳，10 步后 |w| = 1.2¹⁰ ≈ 6.19。</li></ol><p class="ex-ans">前者稳定收敛到 0.107，后者越跳越远到 6.19，发散了。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>批大小翻倍，学习率要不要跟着调？</summary><p>SGD 下常用线性缩放（批大小乘 k，学习率也乘 k），配合 warmup；Adam 下经验上更接近平方根缩放。用梯度累积凑大批时同理。</p></details><details class="fu"><summary>loss 突然变成 NaN，第一步查什么？</summary><p>先查学习率和梯度范数有没有突增，再查数据里有没有异常值、log(0) 或除以 0，以及混合精度是否溢出。</p></details>
+    <p class="pit"><b>容易答错：</b>只说“学习率是超参数要调”。要能讲出它和曲率的关系，以及 warmup、衰减各自在解决什么。</p>
+    <div class="label">题库里接着看</div><ul class="links"><li><a href="idata-interview.html#q61"><span class="num">Q61</span><span>反向传播、梯度和优化器更新分别在做什么？</span></a></li><li><a href="idata-interview.html#q62"><span class="num">Q62</span><span>学习率、warmup 和过拟合是什么关系？</span></a></li><li><a href="idata-interview.html#q33"><span class="num">Q33</span><span>AdamW 为什么需要额外显存？</span></a></li><li><a href="idata-interview.html#q24"><span class="num">Q24</span><span>batch 8 怎么变成有效 batch 256？</span></a></li></ul>
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+<article class="card" id="m11" data-g="g3">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m11-body">
+    <span class="card-no num">M11</span>
+    <h3 class="card-title">梯度消失和梯度爆炸是怎么来的？激活函数怎么选？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m11-body">
+    <p class="short">反向传播是逐层连乘。每层的因子小于 1 就指数级消失，大于 1 就指数级爆炸。</p>
+    <ul class="points"><li>sigmoid 的导数最大只有 0.25，深层堆叠时梯度必然衰减；tanh 最大为 1，但饱和区同样接近 0。</li><li>ReLU 正半轴导数为 1，缓解消失，但输入恒为负的神经元会“死掉”。GELU、SiLU 更平滑，是 Transformer 的常用选择。</li><li>对策：合适的初始化（Xavier、He）、归一化层、残差连接（给梯度一条“恒等”通路）、梯度裁剪（专治爆炸）。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">10 层 sigmoid，每层激活导数按最大值 0.25 算，梯度至少缩小多少倍？另一个网络每层的雅可比范数约 1.5，20 层后放大多少倍？</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>0.25¹⁰ ≈ 9.5 × 10⁻⁷，约一百万分之一。</li><li>1.5²⁰ ≈ 3325。</li></ol><p class="ex-ans">前者梯度缩小到约 9.5 × 10⁻⁷（这还是最好的情况），后者放大约 3325 倍。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>残差连接为什么能缓解梯度消失？</summary><p>y = x + F(x)，对 x 求导是 I + ∂F/∂x。即使 ∂F/∂x 很小，也有恒等项把梯度原样传回去。</p></details><details class="fu"><summary>梯度裁剪按值裁还是按范数裁？</summary><p>通常按全局范数：总范数超过阈值就整体等比缩小，不改变梯度方向。按值裁会扭曲方向。</p></details>
+    <p class="pit"><b>容易答错：</b>把梯度消失只归咎于 sigmoid。初始化不当、没有归一化、深层无残差都会导致同样的问题。</p>
+    <div class="label">题库里接着看</div><ul class="links"><li><a href="idata-interview.html#q61"><span class="num">Q61</span><span>反向传播、梯度和优化器更新分别在做什么？</span></a></li></ul>
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+<article class="card" id="m12" data-g="g3">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m12-body">
+    <span class="card-no num">M12</span>
+    <h3 class="card-title">BatchNorm 和 LayerNorm 有什么区别？BN 训练和推理时为什么不一样？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m12-body">
+    <p class="short">BN 对同一特征、跨批次样本做归一化；LN 对同一样本、跨特征做归一化。BN 依赖批统计量，推理时只能改用训练期间累计的滑动平均。</p>
+    <ul class="points"><li>BN 的问题：批很小时统计量噪声大；序列长度不一时不好定义；训练和推理行为不一致，容易出 bug。</li><li>LN 不依赖批，每个样本独立，所以 Transformer 和小批量、在线推理的场景都用 LN（或 RMSNorm）。</li><li>两者都在归一化后接可学习的缩放 γ 和平移 β，避免表达能力被锁死在“均值 0、方差 1”。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">一个批次里某个特征的 4 个值是 1、2、3、6。按 BN 的方式（用总体方差，忽略 ε），值 6 归一化后是多少？</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>均值 = 12 / 4 = 3。</li><li>方差 = (4 + 1 + 0 + 9) / 4 = 3.5。</li><li>(6 − 3) / √3.5 ≈ 1.604。</li></ol><p class="ex-ans">约 1.604。同一个值换到另一个批次，结果就会变；LN 不会有这个问题。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>忘了调 model.eval() 会怎样？</summary><p>BN 会继续用当前批的统计量并更新滑动平均，Dropout 也还在随机丢弃，推理结果不稳定，批大小为 1 时尤其明显。</p></details><details class="fu"><summary>RMSNorm 和 LN 差在哪？</summary><p>RMSNorm 不减均值，只除以均方根，计算更省，效果相近，现在的大模型多用它。</p></details>
+    <p class="pit"><b>容易答错：</b>说“LN 是对 batch 维做的”。LN 恰好相反：对单个样本的特征维做。</p>
+    <div class="label">题库里接着看</div><ul class="links"><li><a href="idata-interview.html#q63"><span class="num">Q63</span><span>LayerNorm 和 BatchNorm 的归一化维度有什么不同？</span></a></li><li><a href="idata-interview.html#q8"><span class="num">Q8</span><span>为什么要归一化？为什么不能用全部数据计算归一化统计？</span></a></li></ul>
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+<article class="card" id="m13" data-g="g3">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m13-body">
+    <span class="card-no num">M13</span>
+    <h3 class="card-title">Dropout 为什么能防过拟合？训练和推理时怎么处理？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m13-body">
+    <p class="short">训练时随机让一部分神经元输出为 0，迫使网络不依赖少数特征；相当于对大量子网络做了近似集成。推理时关掉。</p>
+    <ul class="points"><li>现在通用 inverted dropout：训练时保留下来的值除以保留概率 (1 − p)，保证期望不变，推理时什么都不用改。</li><li>Dropout 和 BN 一起用时，丢弃会改变方差，BN 的统计量在训练和推理之间可能不一致，所以常放在 BN 之后，或者干脆不一起用。</li><li>大模型预训练数据足够多时常常不开 Dropout；微调小数据集时才更有用。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">p = 0.5，某个激活值是 3。用 inverted dropout，训练时它可能变成哪些值？期望是多少？</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>保留概率 0.5，保留时除以 0.5，即乘 2。</li><li>一半概率变成 6，一半概率变成 0。</li><li>期望 = 0.5 × 6 + 0.5 × 0 = 3。</li></ol><p class="ex-ans">取值为 6 或 0，期望仍是 3，与推理时不做 Dropout 的输出一致。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>推理时也开 Dropout 有什么用？</summary><p>MC Dropout：多次前向取均值和方差，用方差粗略估计模型的不确定性。</p></details><details class="fu"><summary>对输入的某一路信号整体做 dropout 是在干什么？</summary><p>训练模型在这路信号缺失时也能工作，避免过度依赖它。题库第 253 题讲的就是这种用法。</p></details>
+    <p class="pit"><b>容易答错：</b>说“推理时要把输出乘以 (1 − p)”。那是原始版 dropout 的做法；现在框架默认用 inverted dropout，推理时不需要乘。</p>
+    <div class="label">题库里接着看</div><ul class="links"><li><a href="idata-interview.html#q253"><span class="num">Q253</span><span>参考动作 dropout 为什么不会毁掉 VLA 先验？</span></a></li></ul>
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+<h2 data-g="g4"><span class="num">04</span>经典模型</h2>
+<article class="card" id="m14" data-g="g4">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m14-body">
+    <span class="card-no num">M14</span>
+    <h3 class="card-title">决策树、随机森林和 GBDT 有什么区别？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m14-body">
+    <p class="short">单棵树容易过拟合。随机森林是并行地训练很多棵去相关的树再取平均（Bagging，降方差）；GBDT 是串行地让每棵新树拟合前面的残差（Boosting，降偏差）。</p>
+    <ul class="points"><li>决策树按信息增益或基尼不纯度选划分。基尼 = 1 − Σp<sub>k</sub>²，越纯越接近 0。</li><li>n 个方差为 σ²、两两相关系数为 ρ 的模型取平均，方差 = ρσ² + (1 − ρ)σ² / n。n 再大也压不过 ρσ² 这一项，所以随机森林要靠行采样和<b>列（特征）采样</b>降低树之间的相关性。</li><li>GBDT 每一轮用新树拟合损失对当前预测的负梯度，配合学习率（shrinkage）和树深限制防止过拟合。XGBoost、LightGBM 是它的工程化实现，表格数据上仍然很强。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">① 一个节点里有 6 个正例、4 个负例，基尼不纯度是多少？② 10 棵树，每棵方差 σ² = 1，两两相关 ρ = 0.25，平均后方差是多少？</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>① 1 − (0.6² + 0.4²) = 1 − 0.52 = 0.48。</li><li>② 0.25 × 1 + 0.75 × 1 / 10 = 0.25 + 0.075 = 0.325。</li><li>树再多，方差也只能降到 0.25。</li></ol><p class="ex-ans">基尼 0.48；平均后方差 0.325，下限 0.25 由相关性决定。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>树模型需要做特征归一化吗？</summary><p>不需要。划分只看特征值的排序，单调变换不影响结果。这也是它在表格数据上省事的原因。</p></details><details class="fu"><summary>GBDT 能并行吗？</summary><p>树与树之间是串行的，但单棵树内部找最佳划分点可以并行，XGBoost、LightGBM 就是这样加速的。</p></details>
+    <p class="pit"><b>容易答错：</b>说“随机森林每棵树越强越好”。树之间越相似，平均的收益越小；要的是“够好且互相不像”。</p>
+    
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+<article class="card" id="m15" data-g="g4">
+  <div class="card-head" role="button" tabindex="0" aria-expanded="false" aria-controls="m15-body">
+    <span class="card-no num">M15</span>
+    <h3 class="card-title">PCA 在做什么？和 K-means 分别解决什么问题？</h3>
+    <span class="state">未评</span>
+  </div>
+  <div class="reveal-row"><button type="button" class="reveal">先自己答一遍，再点开对照 →</button></div>
+  <div class="card-body" id="m15-body">
+    <p class="short">PCA 找方差最大的正交方向做线性降维，等价于对协方差矩阵做特征分解；K-means 把样本分成 K 簇，最小化每个点到所属簇中心的距离平方和。</p>
+    <ul class="points"><li>PCA 步骤：中心化 → 求协方差矩阵 → 特征分解（或直接对数据做 SVD）→ 取前 k 个特征向量投影。特征值就是该方向上的方差。</li><li>PCA 前要不要标准化：各特征量纲不同时要，否则方差大的特征会主导主成分。</li><li>K-means 交替做两步：把点分给最近的中心、把中心更新为簇内均值。目标单调下降，但只收敛到局部最优，所以用 k-means++ 初始化、多跑几次取最好的。</li></ul>
+    <div class="label">算一算</div>
+    <div class="ex">
+      <p class="ex-q">三维数据的协方差矩阵特征值是 4、1、0.5。只保留第一主成分能解释多少方差？保留前两个呢？</p>
+      <button type="button" class="ex-btn" aria-expanded="false">自己算完了，看解答 ↓</button>
+      <div class="ex-sol" hidden><ol><li>总方差 = 4 + 1 + 0.5 = 5.5。</li><li>第一主成分：4 / 5.5 ≈ 72.7%。</li><li>前两个：5 / 5.5 ≈ 90.9%。</li></ol><p class="ex-ans">第一主成分约 72.7%，前两个约 90.9%。</p></div>
+    </div>
+    <div class="label">面试官可能追问</div>
+    <details class="fu"><summary>K 怎么选？</summary><p>看目标函数随 K 变化的拐点（肘部法），或者用轮廓系数；最终要结合业务能否解释这些簇。</p></details><details class="fu"><summary>PCA 降维后再训练，有什么风险？</summary><p>PCA 不看标签，方差小的方向也可能恰好是区分类别的关键方向，降维后会丢掉。</p></details>
+    <p class="pit"><b>容易答错：</b>把 PCA 当成特征选择。PCA 得到的是原特征的线性组合，不是从原特征里挑出几个。</p>
+    
+    <div class="rate" role="group" aria-label="这题掌握得怎样">
+      <button type="button" data-v="0" aria-pressed="false">还不会</button>
+      <button type="button" data-v="1" aria-pressed="false">模糊</button>
+      <button type="button" data-v="2" aria-pressed="false">已掌握</button>
+    </div>
+  </div>
+</article>
+  <p class="empty" hidden>这个筛选下没有题目。</p>
+  <footer class="foot"><span>原创整理 · 算例由构建脚本重算核对</span><button type="button" data-reset>清空本页自评</button></footer>
+</main>
+<script>
+(() => {
+  "use strict";
+  const KEY = "ml_basics_v1";
+  const LABEL = ["还不会", "模糊", "已掌握"];
+  const root = document.documentElement;
+  const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
+  function applyTheme() {
+    let c = "auto";
+    try { c = localStorage.getItem("idata-interview-theme") || "auto"; } catch {}
+    root.dataset.theme = c === "light" || c === "dark" ? c : (mq?.matches ? "dark" : "light");
+  }
+  applyTheme();
+  mq?.addEventListener?.("change", applyTheme);
+  addEventListener("storage", (e) => { if (e.key === "idata-interview-theme") applyTheme(); });
+
+  let st = { r: {} };
+  try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+  const cards = [...document.querySelectorAll(".card")];
+  let filter = "all";
+
+  function paint() {
+    const vals = cards.map((c) => st.r[c.id]);
+    const ok = vals.filter((v) => v === 2).length, mid = vals.filter((v) => v === 1).length;
+    document.querySelector(".meter-ok").style.flexGrow = ok;
+    document.querySelector(".meter-mid").style.flexGrow = mid;
+    document.querySelector(".meter-rest").style.flexGrow = cards.length - ok - mid;
+    document.querySelector(".meter-label").textContent = `已掌握 ${ok} / ${cards.length}`;
+    document.querySelector('[data-f="todo"] .num').textContent = cards.length - ok;
+    document.querySelector('[data-f="ok"] .num').textContent = ok;
+    let shown = 0;
+    cards.forEach((c) => {
+      const v = st.r[c.id];
+      const tag = c.querySelector(".state");
+      if (v === undefined) { tag.removeAttribute("data-v"); tag.textContent = "未评"; }
+      else { tag.dataset.v = v; tag.textContent = LABEL[v]; }
+      c.querySelectorAll(".rate button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === v)));
+      const vis = filter === "all" || (filter === "ok" ? v === 2 : v !== 2);
+      c.hidden = !vis; if (vis) shown++;
+    });
+    document.querySelectorAll("h2[data-g]").forEach((h) => {
+      h.hidden = !cards.some((c) => c.dataset.g === h.dataset.g && !c.hidden);
+    });
+    document.querySelector(".empty").hidden = shown > 0;
+  }
+
+  function open(card, scroll) {
+    card.classList.add("is-open");
+    card.querySelector(".card-head").setAttribute("aria-expanded", "true");
+    if (scroll) card.scrollIntoView({ block: "start" });
+  }
+  function toggle(card) {
+    const was = card.classList.toggle("is-open");
+    card.querySelector(".card-head").setAttribute("aria-expanded", String(was));
+    if (was) history.replaceState(null, "", "#" + card.id);
+  }
+
+  cards.forEach((c) => {
+    const head = c.querySelector(".card-head");
+    head.addEventListener("click", () => toggle(c));
+    head.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(c); } });
+    c.querySelector(".reveal").addEventListener("click", () => { open(c); history.replaceState(null, "", "#" + c.id); });
+    const exb = c.querySelector(".ex-btn"), sol = c.querySelector(".ex-sol");
+    exb.addEventListener("click", () => {
+      sol.hidden = !sol.hidden;
+      exb.textContent = sol.hidden ? "自己算完了，看解答 ↓" : "收起解答 ↑";
+      exb.setAttribute("aria-expanded", String(!sol.hidden));
+    });
+    c.querySelectorAll(".rate button").forEach((b) => b.addEventListener("click", () => {
+      const v = Number(b.dataset.v);
+      if (st.r[c.id] === v) delete st.r[c.id]; else st.r[c.id] = v;
+      save(); paint();
+    }));
+  });
+  document.querySelectorAll(".chip[data-f]").forEach((b) => b.addEventListener("click", () => {
+    filter = b.dataset.f;
+    document.querySelectorAll(".chip[data-f]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    paint();
+  }));
+  document.querySelector("[data-reset]").addEventListener("click", () => {
+    if (!confirm("清空本页 15 题的自评记录？题库进度不受影响。")) return;
+    st.r = {}; save(); paint();
+  });
+  function fromHash() {
+    const c = document.getElementById(location.hash.slice(1));
+    if (c && c.classList.contains("card")) open(c, true);
+  }
+  addEventListener("hashchange", fromHash);
+  paint(); fromHash();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+}
+</script>
+</body>
+</html>
